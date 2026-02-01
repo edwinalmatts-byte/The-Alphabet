@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Speaking Battle – Grade 6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  text-align: center;
+}
+h1 { color:#003366; }
+
+.card {
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  max-width:900px;
+  margin:20px auto;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+
+.word {
+  font-size:3em;
+  letter-spacing:10px;
+  margin:20px;
+}
+
+button {
+  padding:15px 25px;
+  border:none;
+  border-radius:25px;
+  font-size:1em;
+  cursor:pointer;
+}
+
+.mic { background:#c92127; color:white; }
+.next { background:#003366; color:white; display:none; }
+
+.team {
+  display:flex;
+  justify-content:space-around;
+  margin-top:20px;
+}
+
+.team div {
+  background:#e3f2fd;
+  padding:15px;
+  border-radius:15px;
+  width:40%;
+}
+
+.report {
+  background:#e8f5e9;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎤 Speaking Battle – Alphabet Challenge</h1>
+
+<div class="card">
+  <h3>Say the letter in English</h3>
+  <div id="display" class="word">_</div>
+  <button class="mic" onclick="startRecognition()">🎤 Speak</button>
+  <p id="message"></p>
+  <button class="next" id="nextBtn" onclick="nextLetter()">Next ➜</button>
+</div>
+
+<div class="card team">
+  <div>
+    <h3>🏆 Team A</h3>
+    <p>Score: <span id="scoreA">0</span></p>
+  </div>
+  <div>
+    <h3>🏆 Team B</h3>
+    <p>Score: <span id="scoreB">0</span></p>
+  </div>
+</div>
+
+<div class="card report" id="parentReport">
+  <h3>📊 Parent Speaking Report</h3>
+  <p>Total Attempts: <span id="attempts">0</span></p>
+  <p>Correct Pronunciation: <span id="correct">0</span></p>
+  <p>Accuracy: <span id="accuracy">0</span>%</p>
+</div>
+
+<script>
+/* ===== DATA ===== */
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+let current = "";
+let team = "A";
+
+let scoreA = 0;
+let scoreB = 0;
+
+let attempts = 0;
+let correct = 0;
+
+/* ===== SPEECH ===== */
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+
+  recognition.onresult = (e) => {
+    const spoken = e.results[0][0].transcript
+      .toUpperCase().trim().charAt(0);
+
+    attempts++;
+
+    if (spoken === current) {
+      correct++;
+      if (team === "A") scoreA += 10;
+      else scoreB += 10;
+
+      document.getElementById("message").innerText =
+        "✅ Correct pronunciation!";
+      speak("Excellent");
+    } else {
+      if (team === "A") scoreA -= 5;
+      else scoreB -= 5;
+
+      document.getElementById("message").innerText =
+        "❌ Incorrect. You said " + spoken;
+      speak("Try again");
+    }
+
+    updateScores();
+    document.getElementById("nextBtn").style.display = "inline-block";
+  };
+}
+
+function startRecognition() {
+  if (!recognition) {
+    alert("Use Google Chrome and allow microphone");
+    return;
+  }
+  recognition.stop();
+  setTimeout(() => recognition.start(), 200);
+  document.getElementById("message").innerText = "🎧 Listening...";
+}
+
+/* ===== GAME ===== */
+function nextLetter() {
+  current = letters[Math.floor(Math.random() * letters.length)];
+  document.getElementById("display").innerText = current;
+  document.getElementById("message").innerText = "";
+  document.getElementById("nextBtn").style.display = "none";
+  team = team === "A" ? "B" : "A";
+  updateReport();
+}
+
+function updateScores() {
+  document.getElementById("scoreA").innerText = scoreA;
+  document.getElementById("scoreB").innerText = scoreB;
+}
+
+function updateReport() {
+  const accuracy = attempts
+    ? Math.round((correct / attempts) * 100)
+    : 0;
+
+  document.getElementById("attempts").innerText = attempts;
+  document.getElementById("correct").innerText = correct;
+  document.getElementById("accuracy").innerText = accuracy;
+  document.getElementById("parentReport").style.display = "block";
+}
+
+/* ===== VOICE FEEDBACK ===== */
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  speechSynthesis.speak(u);
+}
+
+/* INIT */
+nextLetter();
+</script>
+
+</body>
+</html>
